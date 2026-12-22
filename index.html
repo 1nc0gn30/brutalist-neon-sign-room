@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>#093 — Bent Glass Neon Shop | Three.js WebGL Neon Sign Room</title>
+  <meta name="description" content="Type short words rendered as hand-bent gas-filled glass neon tubes with dark rubber electrode boots, ceramic standoffs, UnrealBloom glow, and real-time 60Hz transformer buzz audio. Switch between Neon red-orange, Argon blue, and Mercury Phosphor white." />
+  <meta name="author" content="Neal Frazier Tech (@1nc0gn30)" />
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="canonical" href="https://1nc0gn30.github.io/brutalist-neon-sign-room/" />
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="#093 — Bent Glass Neon Shop | Brutalist Neon Sign Room" />
+  <meta property="og:description" content="Interactive Three.js + UnrealBloom neon tube workshop. Type custom words bent in glass with dark electrode boots, concrete room lighting, gas chemistry switching, and Web Audio 60Hz transformer buzz." />
+  <meta property="og:url" content="https://1nc0gn30.github.io/brutalist-neon-sign-room/" />
+  <meta property="og:image" content="https://1nc0gn30.github.io/brutalist-neon-sign-room/og-preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@nealfraziertech" />
+  <meta name="twitter:creator" content="@nealfraziertech" />
+  <meta name="twitter:title" content="#093 — Bent Glass Neon Shop" />
+  <meta name="twitter:description" content="Type short words bent into gas-filled glass tubes with electrode boots, UnrealBloom glow, and synthesized 60Hz neon buzz audio." />
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/brutalist-neon-sign-room/og-preview.png" />
+
+  <!-- Google Fonts: Syne, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Schema.org JSON-LD @graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Bent Glass Neon Shop (#093)",
+        "url": "https://1nc0gn30.github.io/brutalist-neon-sign-room/",
+        "description": "Interactive Three.js and WebGL neon sign workshop where typed words are extruded into hand-bent gas-filled glass tubes with dark electrode boots, steel raceway rails, UnrealBloom post-processing, and Web Audio 60Hz transformer buzz.",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires WebGL2 and Web Audio API support.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "@1nc0gn30",
+          "url": "https://www.nealfrazier.tech/autopilot-100"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Neal Frazier Tech • NullAI Platform",
+          "url": "https://nullai.tech"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the Bent Glass Neon Shop render realistic neon tubes in the browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every character is mapped to a continuous single-stroke vector skeleton, extruded with CatmullRomCurve3 and TubeGeometry into a bright inner plasma core and an outer translucent glass sheath, capped with matte-black electrode boots, ceramic standoffs, and high-voltage jumper cables inside a concrete room illuminated through Three.js UnrealBloomPass."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What gas chemistries are simulated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can switch live between pure Neon (Ne) red-orange at 640.2 nm, Argon with Mercury vapor (Ar/Hg) electric blue at 435.8 nm, and Mercury Phosphor (Hg-P) daylight white at ~5200K. Each gas updates plasma emission, outer glass tint, bloom spread, wall bounce lighting, and subtle transformer audio harmonic balance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the transformer buzz audio synthesized locally with zero downloads?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The 60Hz mains hum, upper harmonics (120Hz, 180Hz, 240Hz, 360Hz), ignition arc snap, and plasma hiss are generated 100% client-side using the Web Audio API and synchronized with the sign's live flicker state. Everything runs free with no account or paywall."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #07080a;
+      --concrete: #14161a;
+      --panel-bg: rgba(12, 13, 16, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.11);
+      --panel-border-strong: rgba(255, 255, 255, 0.22);
+      --text: #f3f4f6;
+      --muted: #98a0ac;
+      --dim: #626976;
+      --accent: #ff4b1f;
+      --accent-soft: rgba(255, 75, 31, 0.16);
+      --accent-glow: rgba(255, 75, 31, 0.45);
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body[data-gas="argon"] {
+      --accent: #38a9ff;
+      --accent-soft: rgba(56, 169, 255, 0.16);
+      --accent-glow: rgba(56, 169, 255, 0.48);
+    }
+
+    body[data-gas="phosphor"] {
+      --accent: #f2ead7;
+      --accent-soft: rgba(242, 234, 215, 0.14);
+      --accent-glow: rgba(242, 234, 215, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Fullscreen WebGL Stage */
+    #stage-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 42%, #181a1f 0%, #090a0d 62%, #040506 100%);
+      overflow: hidden;
+    }
+
+    #neon-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #neon-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle film grain + brutalist vignette */
+    .vignette-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.62) 100%),
+        linear-gradient(180deg, rgba(5, 6, 8, 0.55) 0%, transparent 18%, transparent 76%, rgba(5, 6, 8, 0.78) 100%);
+    }
+
+    /* Top HUD Header */
+    .hud-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      pointer-events: none;
+    }
+
+    .brand-block {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: min(440px, 68vw);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.7vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: #fff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: rgba(235, 238, 244, 0.72);
+      line-height: 1.35;
+    }
+
+    /* Top-right telemetry & actions */
+    .telemetry-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 11px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .stat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stat-dot.off {
+      background: #404650;
+      box-shadow: none;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+      border-color: var(--panel-border-strong);
+      background: rgba(24, 27, 34, 0.9);
+      outline: none;
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Bottom Docked Control Bench */
+    .bench-shell {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px calc(10px + var(--safe-bottom));
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .bench-panel {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 1120px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 12px 14px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .bench-panel.collapsed {
+      transform: translateY(calc(100% + 18px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.35fr) auto auto minmax(220px, 1.3fr);
+      gap: 14px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .control-label span.val {
+      color: var(--text);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .neon-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      background: rgba(5, 6, 9, 0.9);
+      border: 1px solid var(--panel-border-strong);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .neon-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .preset-strip {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      min-height: 28px;
+      padding: 0 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover,
+    .chip-btn:focus-visible {
+      border-color: var(--accent);
+      color: #fff;
+      background: var(--accent-soft);
+      outline: none;
+    }
+
+    /* Segmented Gas Selector */
+    .gas-selector {
+      display: flex;
+      border: 1px solid var(--panel-border);
+      background: rgba(6, 7, 10, 0.72);
+    }
+
+    .gas-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: none;
+      border-right: 1px solid var(--panel-border);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .gas-btn:last-child {
+      border-right: none;
+    }
+
+    .gas-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .gas-btn[data-gas="neon"] .gas-swatch {
+      background: #ff4b1f;
+      box-shadow: 0 0 8px #ff4b1f;
+    }
+
+    .gas-btn[data-gas="argon"] .gas-swatch {
+      background: #38a9ff;
+      box-shadow: 0 0 8px #38a9ff;
+    }
+
+    .gas-btn[data-gas="phosphor"] .gas-swatch {
+      background: #fff3da;
+      box-shadow: 0 0 8px #fff3da;
+    }
+
+    .gas-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .gas-btn[data-gas="neon"].active { box-shadow: inset 0 -2px 0 #ff4b1f; }
+    .gas-btn[data-gas="argon"].active { box-shadow: inset 0 -2px 0 #38a9ff; }
+    .gas-btn[data-gas="phosphor"].active { box-shadow: inset 0 -2px 0 #fff3da; }
+
+    /* Power & Audio toggles */
+    .switch-stack {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--panel-border-strong);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .action-btn:hover,
+    .action-btn:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      outline: none;
+    }
+
+    .action-btn.on {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 18px -6px var(--accent-glow);
+    }
+
+    /* Sliders row */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -6px;
+      background: var(--accent);
+      border: 2px solid #090a0d;
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 0;
+      background: var(--accent);
+      border: 2px solid #090a0d;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .camera-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .cam-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cam-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cam-btn:hover,
+    .cam-btn.active {
+      color: #fff;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .hint-inline {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--dim);
+      letter-spacing: 0.05em;
+    }
+
+    /* Footer */
+    .site-footer {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(202, 208, 218, 0.72);
+      padding: 2px 4px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .site-footer a {
+      color: rgba(236, 240, 246, 0.86);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .site-footer a:hover,
+    .site-footer a:focus-visible {
+      color: var(--accent);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .coffee-link {
+      color: #ffd57a !important;
+      border-color: rgba(255, 213, 122, 0.45) !important;
+    }
+
+    /* Specs & FAQ Modal Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(4, 5, 8, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: #0d0f13;
+      border: 1px solid var(--panel-border-strong);
+      padding: 24px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .spec-box {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .spec-box h3 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .spec-box p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      padding: 12px 14px;
+      border-left: 2px solid var(--accent);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .faq-item h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .faq-item p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* WebGL Fallback Notice */
+    .webgl-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #090a0d;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .webgl-fallback.visible {
+      display: flex;
+    }
+
+    /* Visually hidden helper for accessibility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive layout */
+    @media (max-width: 980px) {
+      .bench-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .control-group.full-md {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hud-header {
+        padding: 10px 12px;
+      }
+      .subtitle {
+        display: none;
+      }
+      .stat-pill.hide-sm {
+        display: none;
+      }
+      .bench-shell {
+        padding: 0 8px calc(8px + var(--safe-bottom));
+        gap: 6px;
+      }
+      .bench-panel {
+        padding: 10px;
+        max-height: 48dvh;
+        overflow-y: auto;
+      }
+      .bench-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .gas-selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .gas-btn {
+        padding: 0 6px;
+        font-size: 10px;
+        gap: 5px;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+      .camera-row .hint-inline {
+        display: none;
+      }
+      .site-footer {
+        font-size: 10px;
+        justify-content: center;
+        text-align: center;
+        gap: 6px;
+      }
+      .footer-links {
+        justify-content: center;
+        gap: 10px;
+      }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-gas="neon">
+  <!-- Main 3D Stage -->
+  <div id="stage-wrap">
+    <canvas id="neon-canvas" role="img" aria-label="Interactive 3D brutalist neon sign room displaying hand-bent gas-filled glass tubes mounted on steel raceway rails against a poured concrete wall with dark rubber electrode boots and high-voltage cables."></canvas>
+  </div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Top Editorial HUD -->
+  <header class="hud-header">
+    <div class="brand-block">
+      <div class="eyebrow">
+        <span class="eyebrow-badge">#093</span>
+        <span>Day 29 / 100 • Three.js + UnrealBloom</span>
+      </div>
+      <h1 class="title">Bent Glass Neon Shop</h1>
+      <p class="subtitle">Type words extruded into hand-bent gas tubes with electrode boots, steel raceway rails, and 60Hz buzz audio.</p>
+    </div>
+
+    <div class="telemetry-bar">
+      <div class="stat-pill" id="gas-readout" aria-live="polite">
+        <span class="stat-dot" id="status-dot"></span>
+        <span id="readout-text">Ne • 640.2 nm • 12.0 kV</span>
+      </div>
+      <button type="button" class="icon-btn" id="btn-specs" aria-label="Open Gas Chemistry Specs and FAQ">Specs</button>
+      <button type="button" class="icon-btn active" id="btn-toggle-hud" aria-expanded="true" aria-controls="bench-panel" aria-label="Toggle Shop Control Bench">Bench</button>
+    </div>
+  </header>
+
+  <!-- Bottom Control Bench + Footer -->
+  <main class="bench-shell" aria-label="Neon Sign Workshop Controls">
+    <section class="bench-panel" id="bench-panel" aria-label="Tube Bender Control Bench">
+      <div class="bench-grid">
+        <!-- Word Input -->
+        <div class="control-group full-md">
+          <label class="control-label" for="sign-text">
+            <span>Bend Sign Text (use / for 2 lines)</span>
+            <span class="val" id="char-count">4 / 12</span>
+          </label>
+          <div class="input-row">
+            <input
+              id="sign-text"
+              class="neon-input"
+              type="text"
+              maxlength="12"
+              value="OPEN"
+              placeholder="OPEN"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Enter short word to bend into neon glass tubes"
+            />
+          </div>
+          <div class="preset-strip" role="group" aria-label="Quick word presets">
+            <button type="button" class="chip-btn" data-preset="OPEN">OPEN</button>
+            <button type="button" class="chip-btn" data-preset="VOLT">VOLT</button>
+            <button type="button" class="chip-btn" data-preset="ZOTH">ZOTH</button>
+            <button type="button" class="chip-btn" data-preset="NEON/LAB">NEON/LAB</button>
+            <button type="button" class="chip-btn" data-preset="24 HRS">24 HRS</button>
+            <button type="button" class="chip-btn" data-preset="NULL/AI">NULL/AI</button>
+          </div>
+        </div>
+
+        <!-- Gas Chemistry -->
+        <div class="control-group">
+          <span class="control-label">
+            <span>Gas Chemistry</span>
+            <span class="val" id="gas-temp">14 Torr</span>
+          </span>
+          <div class="gas-selector" role="radiogroup" aria-label="Select neon tube gas chemistry">
+            <button type="button" class="gas-btn active" data-gas="neon" role="radio" aria-checked="true">
+              <span class="gas-swatch" aria-hidden="true"></span>
+              <span>Neon</span>
+            </button>
+            <button type="button" class="gas-btn" data-gas="argon" role="radio" aria-checked="false">
+              <span class="gas-swatch" aria-hidden="true"></span>
+              <span>Argon</span>
+            </button>
+            <button type="button" class="gas-btn" data-gas="phosphor" role="radio" aria-checked="false">
+              <span class="gas-swatch" aria-hidden="true"></span>
+              <span>Phosphor</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Power & Audio -->
+        <div class="control-group">
+          <span class="control-label">
+            <span>Transformer</span>
+            <span class="val" id="power-state">ON</span>
+          </span>
+          <div class="switch-stack">
+            <button type="button" class="action-btn on" id="btn-power" aria-pressed="true" aria-label="Toggle neon transformer power">
+              Power
+            </button>
+            <button type="button" class="action-btn" id="btn-audio" aria-pressed="false" aria-label="Toggle 60Hz transformer buzz audio">
+              Buzz Off
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="control-group full-md">
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <label class="control-label" for="slider-bloom">
+                <span>Bloom</span>
+                <span class="val" id="val-bloom">1.25</span>
+              </label>
+              <input id="slider-bloom" type="range" min="0.2" max="2.4" step="0.05" value="1.25" />
+            </div>
+            <div class="slider-item">
+              <label class="control-label" for="slider-tube">
+                <span>Tube mm</span>
+                <span class="val" id="val-tube">12mm</span>
+              </label>
+              <input id="slider-tube" type="range" min="8" max="20" step="1" value="12" />
+            </div>
+            <div class="slider-item">
+              <label class="control-label" for="slider-flicker">
+                <span>Flicker</span>
+                <span class="val" id="val-flicker">15%</span>
+              </label>
+              <input id="slider-flicker" type="range" min="0" max="100" step="5" value="15" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="camera-row">
+        <div class="cam-pills" role="group" aria-label="Camera angle presets">
+          <button type="button" class="cam-btn active" data-cam="front">Front</button>
+          <button type="button" class="cam-btn" data-cam="angle">3/4 Shop</button>
+          <button type="button" class="cam-btn" data-cam="boot">Electrode Detail</button>
+          <button type="button" class="cam-btn" data-cam="low">Concrete Floor</button>
+        </div>
+        <span class="hint-inline">Drag to orbit • Scroll to zoom • Space: strike spark • R: reset view</span>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform</div>
+      <nav class="footer-links" aria-label="Project Links">
+        <a href="https://www.nealfrazier.tech/autopilot-100" target="_blank" rel="noopener noreferrer">Autopilot 100</a>
+        <a href="https://x.com/nealfraziertech" target="_blank" rel="noopener noreferrer">@nealfraziertech</a>
+        <a class="coffee-link" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">Buy Us a Coffee</a>
+      </nav>
+    </footer>
+  </main>
+
+  <!-- Specs & FAQ Drawer -->
+  <div class="drawer-backdrop" id="specs-drawer" role="dialog" aria-modal="true" aria-labelledby="specs-title">
+    <div class="drawer-card">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="specs-title">Gas Chemistry &amp; Shop Specs</h2>
+        <button type="button" class="icon-btn" id="btn-close-specs" aria-label="Close specifications drawer">Close</button>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-box">
+          <h3 style="color:#ff5a32">Neon (Ne)</h3>
+          <p>640.2 nm emission in clear borosilicate glass. Classic red-orange diner &amp; brutalist gallery glow at 10–15 Torr.</p>
+        </div>
+        <div class="spec-box">
+          <h3 style="color:#4eb3ff">Argon + Hg (Ar/Hg)</h3>
+          <p>435.8 nm mercury line boosted by argon buffer gas. Crisp electric blue-cyan ideal for wet concrete reflections.</p>
+        </div>
+        <div class="spec-box">
+          <h3 style="color:#fff3da">Phosphor (Hg-P)</h3>
+          <p>Internal tri-phosphor coated glass tube excited by UV mercury plasma. Warm daylight architectural white (~5200K).</p>
+        </div>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h4>How are the bent glass tubes built?</h4>
+          <p>Each character uses a custom single-stroke vector path extruded via <code>CatmullRomCurve3</code> and <code>TubeGeometry</code> with return bends, matte black rubber electrode boots, block-out paint collars, ceramic standoffs, and high-voltage jumper cables back to the steel transformer box.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Is the transformer buzz audio real-time?</h4>
+          <p>Yes. Click <strong>Buzz Off</strong> to enable the client-side Web Audio synthesizer generating a 60Hz mains hum with 120/180/240/360Hz transformer harmonics, filtered corona hiss, and flicker-coupled voltage sputtering.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Are there any accounts or paywalls?</h4>
+          <p>No. This WebGL sign shop runs 100% client-side in your browser and is completely free and open.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebGL Fallback -->
+  <div class="webgl-fallback" id="webgl-fallback">
+    <div>
+      <h2 class="title" style="margin-bottom:10px;">WebGL Required</h2>
+      <p class="subtitle">Please enable hardware acceleration or use a modern browser to render the 3D Bent Glass Neon Shop.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // -------------------------------------------------------------------------
+    // Gas Chemistry Presets
+    // -------------------------------------------------------------------------
+    const GASES = {
+      neon: {
+        name: 'Neon',
+        symbol: 'Ne',
+        wavelength: '640.2 nm',
+        pressure: '14 Torr',
+        voltage: '12.0 kV',
+        coreColor: 0xffede2,
+        emissive: 0xff4418,
+        glassColor: 0xff7048,
+        lightColor: 0xff4a1f,
+        lightIntensity: 18,
+        bloomRadius: 0.68,
+        bloomThreshold: 0.16,
+        humFreq: 60,
+        filterFreq: 520,
+      },
+      argon: {
+        name: 'Argon',
+        symbol: 'Ar/Hg',
+        wavelength: '435.8 nm',
+        pressure: '10 Torr',
+        voltage: '13.5 kV',
+        coreColor: 0xe6f6ff,
+        emissive: 0x269eff,
+        glassColor: 0x70c6ff,
+        lightColor: 0x2ca2ff,
+        lightIntensity: 19,
+        bloomRadius: 0.72,
+        bloomThreshold: 0.15,
+        humFreq: 60,
+        filterFreq: 680,
+      },
+      phosphor: {
+        name: 'Phosphor',
+        symbol: 'Hg-P',
+        wavelength: '5200K',
+        pressure: '8 Torr',
+        voltage: '15.0 kV',
+        coreColor: 0xffffff,
+        emissive: 0xf6eedb,
+        glassColor: 0xf8f3e8,
+        lightColor: 0xfff0d4,
+        lightIntensity: 16,
+        bloomRadius: 0.62,
+        bloomThreshold: 0.18,
+        humFreq: 60,
+        filterFreq: 440,
+      },
+    };
+
+    // -------------------------------------------------------------------------
+    // Hand-Bent Single-Stroke Neon Glyph Definitions (x: 0..1, y: 0..1.55)
+    // Each glyph is an array of strokes; each stroke is an array of [x, y] pts
+    // -------------------------------------------------------------------------
+    const GLYPHS = {
+      A: [[[0.06,0.0],[0.32,0.85],[0.5,1.48],[0.68,0.85],[0.94,0.0]], [[0.22,0.52],[0.78,0.52]]],
+      B: [[[0.14,0.0],[0.14,1.48],[0.58,1.48],[0.82,1.32],[0.82,0.98],[0.56,0.78],[0.16,0.78]], [[0.56,0.78],[0.88,0.58],[0.88,0.22],[0.6,0.0],[0.14,0.0]]],
+      C: [[[0.9,1.22],[0.72,1.46],[0.36,1.46],[0.14,1.2],[0.1,0.74],[0.14,0.28],[0.36,0.02],[0.74,0.02],[0.92,0.26]]],
+      D: [[[0.14,0.0],[0.14,1.48],[0.54,1.48],[0.82,1.26],[0.9,0.74],[0.82,0.22],[0.54,0.0],[0.14,0.0]]],
+      E: [[[0.88,1.48],[0.16,1.48],[0.16,0.76],[0.74,0.76]], [[0.16,0.76],[0.16,0.0],[0.9,0.0]]],
+      F: [[[0.88,1.48],[0.16,1.48],[0.16,0.0]], [[0.16,0.76],[0.74,0.76]]],
+      G: [[[0.9,1.22],[0.7,1.46],[0.36,1.46],[0.14,1.2],[0.1,0.74],[0.14,0.26],[0.38,0.02],[0.74,0.02],[0.9,0.26],[0.9,0.68],[0.54,0.68]]],
+      H: [[[0.14,1.48],[0.14,0.0]], [[0.86,1.48],[0.86,0.0]], [[0.14,0.76],[0.86,0.76]]],
+      I: [[[0.26,1.48],[0.74,1.48]], [[0.5,1.48],[0.5,0.0]], [[0.26,0.0],[0.74,0.0]]],
+      J: [[[0.78,1.48],[0.78,0.34],[0.64,0.06],[0.34,0.04],[0.16,0.26]]],
+      K: [[[0.16,1.48],[0.16,0.0]], [[0.86,1.46],[0.18,0.74],[0.88,0.0]]],
+      L: [[[0.18,1.48],[0.18,0.0],[0.88,0.0]]],
+      M: [[[0.08,0.0],[0.12,1.48],[0.5,0.58],[0.88,1.48],[0.92,0.0]]],
+      N: [[[0.14,0.0],[0.14,1.48],[0.86,0.0],[0.86,1.48]]],
+      O: [[[0.5,1.48],[0.2,1.34],[0.1,0.74],[0.2,0.14],[0.5,0.0],[0.8,0.14],[0.9,0.74],[0.8,1.34],[0.5,1.48]]],
+      P: [[[0.16,0.0],[0.16,1.48],[0.62,1.48],[0.86,1.3],[0.86,0.92],[0.62,0.74],[0.16,0.74]]],
+      Q: [[[0.5,1.48],[0.2,1.34],[0.1,0.74],[0.2,0.14],[0.5,0.0],[0.8,0.14],[0.9,0.74],[0.8,1.34],[0.5,1.48]], [[0.56,0.36],[0.92,-0.04]]],
+      R: [[[0.16,0.0],[0.16,1.48],[0.62,1.48],[0.86,1.3],[0.86,0.94],[0.62,0.76],[0.16,0.76]], [[0.52,0.76],[0.88,0.0]]],
+      S: [[[0.86,1.26],[0.68,1.48],[0.32,1.48],[0.14,1.26],[0.14,1.0],[0.32,0.8],[0.68,0.68],[0.88,0.48],[0.88,0.22],[0.68,0.0],[0.3,0.0],[0.12,0.24]]],
+      T: [[[0.08,1.48],[0.92,1.48]], [[0.5,1.48],[0.5,0.0]]],
+      U: [[[0.14,1.48],[0.14,0.38],[0.28,0.08],[0.5,0.0],[0.72,0.08],[0.86,0.38],[0.86,1.48]]],
+      V: [[[0.1,1.48],[0.5,0.0],[0.9,1.48]]],
+      W: [[[0.04,1.48],[0.26,0.0],[0.5,0.88],[0.74,0.0],[0.96,1.48]]],
+      X: [[[0.12,1.48],[0.88,0.0]], [[0.88,1.48],[0.12,0.0]]],
+      Y: [[[0.1,1.48],[0.5,0.74],[0.9,1.48]], [[0.5,0.74],[0.5,0.0]]],
+      Z: [[[0.12,1.48],[0.88,1.48],[0.12,0.0],[0.88,0.0]]],
+      '0': [[[0.5,1.48],[0.22,1.32],[0.14,0.74],[0.22,0.16],[0.5,0.0],[0.78,0.16],[0.86,0.74],[0.78,1.32],[0.5,1.48]], [[0.24,0.24],[0.76,1.24]]],
+      '1': [[[0.28,1.18],[0.54,1.48],[0.54,0.0]], [[0.24,0.0],[0.82,0.0]]],
+      '2': [[[0.16,1.16],[0.32,1.46],[0.68,1.46],[0.86,1.2],[0.82,0.86],[0.16,0.0],[0.88,0.0]]],
+      '3': [[[0.18,1.3],[0.36,1.48],[0.68,1.48],[0.84,1.22],[0.82,0.92],[0.54,0.76],[0.86,0.58],[0.86,0.24],[0.68,0.0],[0.34,0.0],[0.16,0.22]]],
+      '4': [[[0.72,0.0],[0.72,1.48],[0.12,0.48],[0.9,0.48]]],
+      '5': [[[0.84,1.48],[0.2,1.48],[0.16,0.86],[0.58,0.88],[0.86,0.68],[0.86,0.26],[0.66,0.0],[0.32,0.0],[0.14,0.22]]],
+      '6': [[[0.82,1.28],[0.64,1.48],[0.36,1.46],[0.16,1.12],[0.14,0.46],[0.26,0.12],[0.52,0.0],[0.78,0.14],[0.86,0.46],[0.76,0.76],[0.48,0.84],[0.18,0.68]]],
+      '7': [[[0.14,1.48],[0.88,1.48],[0.36,0.0]]],
+      '8': [[[0.5,0.78],[0.24,0.94],[0.2,1.22],[0.34,1.46],[0.66,1.46],[0.8,1.22],[0.76,0.94],[0.5,0.78],[0.2,0.56],[0.16,0.22],[0.34,0.0],[0.66,0.0],[0.84,0.22],[0.8,0.56],[0.5,0.78]]],
+      '9': [[[0.18,0.22],[0.38,0.0],[0.66,0.04],[0.84,0.38],[0.86,1.04],[0.74,1.36],[0.48,1.48],[0.22,1.32],[0.16,1.0],[0.28,0.72],[0.56,0.66],[0.82,0.82]]],
+      '!': [[[0.5,1.48],[0.5,0.44]], [[0.5,0.12],[0.5,0.02]]],
+      '?': [[[0.18,1.2],[0.34,1.48],[0.68,1.48],[0.86,1.22],[0.82,0.94],[0.5,0.72],[0.5,0.42]], [[0.5,0.12],[0.5,0.02]]],
+      '-': [[[0.2,0.74],[0.8,0.74]]],
+      '+': [[[0.18,0.74],[0.82,0.74]], [[0.5,1.1],[0.5,0.38]]],
+      '.': [[[0.5,0.12],[0.5,0.02]]],
+      '&': [[[0.86,0.0],[0.26,0.98],[0.24,1.32],[0.48,1.48],[0.7,1.32],[0.66,1.04],[0.2,0.48],[0.22,0.14],[0.5,0.0],[0.82,0.22],[0.92,0.52]]],
+      ':': [[[0.5,1.02],[0.5,0.9]], [[0.5,0.36],[0.5,0.24]]],
+    };
+
+    // -------------------------------------------------------------------------
+    // Procedural Brutalist Concrete Textures
+    // -------------------------------------------------------------------------
+    function createConcreteTextures() {
+      const size = 1024;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const c = colorCanvas.getContext('2d');
+
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const b = bumpCanvas.getContext('2d');
+
+      // Base poured concrete charcoal
+      c.fillStyle = '#1b1d22';
+      c.fillRect(0, 0, size, size);
+      b.fillStyle = '#808080';
+      b.fillRect(0, 0, size, size);
+
+      // Subtle mottled variation
+      for (let i = 0; i < 650; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const r = 14 + Math.random() * 68;
+        const v = 22 + Math.floor(Math.random() * 18);
+        const grad = c.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, `rgba(${v},${v + 2},${v + 5},0.16)`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = grad;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+
+        const bv = 100 + Math.floor(Math.random() * 55);
+        b.fillStyle = `rgba(${bv},${bv},${bv},0.08)`;
+        b.beginPath();
+        b.arc(x, y, r * 0.7, 0, Math.PI * 2);
+        b.fill();
+      }
+
+      // Board-formed horizontal panel seams
+      const rows = 4;
+      const cols = 2;
+      c.strokeStyle = 'rgba(6,7,9,0.75)';
+      c.lineWidth = 3;
+      b.strokeStyle = 'rgba(20,20,20,0.9)';
+      b.lineWidth = 5;
+
+      for (let r = 1; r < rows; r++) {
+        const y = (r * size) / rows;
+        c.beginPath(); c.moveTo(0, y); c.lineTo(size, y); c.stroke();
+        b.beginPath(); b.moveTo(0, y); b.lineTo(size, y); b.stroke();
+      }
+      for (let col = 1; col < cols; col++) {
+        const x = (col * size) / cols;
+        c.beginPath(); c.moveTo(x, 0); c.lineTo(x, size); c.stroke();
+        b.beginPath(); b.moveTo(x, 0); b.lineTo(x, size); b.stroke();
+      }
+
+      // Architectural formwork tie-rod holes
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const offsets = [[0.14, 0.25], [0.86, 0.25], [0.14, 0.75], [0.86, 0.75]];
+          for (const [ox, oy] of offsets) {
+            const hx = ((col + ox) * size) / cols;
+            const hy = ((r + oy) * size) / rows;
+            c.fillStyle = '#0c0d10';
+            c.beginPath(); c.arc(hx, hy, 5.5, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = 'rgba(255,255,255,0.05)';
+            c.lineWidth = 1.5;
+            c.beginPath(); c.arc(hx, hy, 7.5, 0, Math.PI * 2); c.stroke();
+
+            b.fillStyle = '#181818';
+            b.beginPath(); b.arc(hx, hy, 6.5, 0, Math.PI * 2); b.fill();
+          }
+        }
+      }
+
+      // Fine mineral aggregate grit
+      for (let i = 0; i < 4200; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const alpha = Math.random() * 0.14;
+        const dark = Math.random() > 0.45;
+        c.fillStyle = dark ? `rgba(5,5,7,${alpha})` : `rgba(120,126,138,${alpha * 0.55})`;
+        c.fillRect(x, y, 1.8, 1.8);
+        b.fillStyle = dark ? `rgba(60,60,60,${alpha})` : `rgba(195,195,195,${alpha})`;
+        b.fillRect(x, y, 2, 2);
+      }
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(3, 2);
+      map.colorSpace = THREE.SRGBColorSpace;
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(3, 2);
+
+      return { map, bumpMap };
+    }
+
+    // -------------------------------------------------------------------------
+    // Web Audio Transformer Buzz Synthesizer (100% Client-Side)
+    // -------------------------------------------------------------------------
+    class NeonAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.buzzGain = null;
+        this.hissGain = null;
+        this.filter = null;
+        this.oscs = [];
+        this.enabled = false;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.0;
+        this.masterGain.connect(this.ctx.destination);
+
+        this.filter = this.ctx.createBiquadFilter();
+        this.filter.type = 'lowpass';
+        this.filter.frequency.value = 520;
+        this.filter.Q.value = 3.2;
+        this.filter.connect(this.masterGain);
+
+        this.buzzGain = this.ctx.createGain();
+        this.buzzGain.gain.value = 0.28;
+        this.buzzGain.connect(this.filter);
+
+        // Transformer 60Hz mains hum + harmonics
+        const harmonics = [
+          { freq: 60, type: 'sine', amp: 0.55 },
+          { freq: 120, type: 'sawtooth', amp: 0.34 },
+          { freq: 180, type: 'triangle', amp: 0.20 },
+          { freq: 240, type: 'sawtooth', amp: 0.14 },
+          { freq: 360, type: 'square', amp: 0.04 },
+        ];
+
+        for (const h of harmonics) {
+          const osc = this.ctx.createOscillator();
+          osc.type = h.type;
+          osc.frequency.value = h.freq;
+          const g = this.ctx.createGain();
+          g.gain.value = h.amp;
+          osc.connect(g);
+          g.connect(this.buzzGain);
+          osc.start();
+          this.oscs.push(osc);
+        }
+
+        // Corona plasma hiss noise buffer
+        const bufLen = this.ctx.sampleRate * 2;
+        const noiseBuf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.45;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        noise.loop = true;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3100;
+        bp.Q.value = 1.4;
+
+        this.hissGain = this.ctx.createGain();
+        this.hissGain.gain.value = 0.045;
+
+        noise.connect(bp);
+        bp.connect(this.hissGain);
+        this.hissGain.connect(this.masterGain);
+        noise.start();
+      }
+
+      setEnabled(on) {
+        this.enabled = on;
+        if (on) {
+          this.init();
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          this.triggerStrike();
+        }
+        if (this.ctx && this.masterGain) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(on ? 0.22 : 0.0, now, 0.05);
+        }
+      }
+
+      setGas(gasKey) {
+        if (!this.ctx || !this.filter) return;
+        const g = GASES[gasKey];
+        this.filter.frequency.setTargetAtTime(g.filterFreq, this.ctx.currentTime, 0.08);
+      }
+
+      triggerStrike() {
+        if (!this.ctx || !this.enabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1900, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.09);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      update(flickerLevel, powered) {
+        if (!this.ctx || !this.enabled || !this.masterGain) return;
+        const target = powered ? 0.08 + flickerLevel * 0.2 : 0.0;
+        this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.018);
+        if (this.hissGain) {
+          this.hissGain.gain.setTargetAtTime(powered ? 0.03 + flickerLevel * 0.04 : 0.0, this.ctx.currentTime, 0.02);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Scene Setup
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('neon-canvas');
+    const stageWrap = document.getElementById('stage-wrap');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (err) {
+      document.getElementById('webgl-fallback').classList.add('visible');
+      throw err;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07080b);
+    scene.fog = new THREE.FogExp2(0x07080b, 0.042);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0, 0.25, 8.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 2.1;
+    controls.maxDistance = 17.5;
+    controls.maxPolarAngle = Math.PI * 0.54;
+    controls.minPolarAngle = Math.PI * 0.22;
+    controls.maxAzimuthAngle = Math.PI * 0.42;
+    controls.minAzimuthAngle = -Math.PI * 0.42;
+    controls.target.set(0, 0.05, 0);
+
+    // Post-processing: RenderPass -> UnrealBloomPass -> OutputPass
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      1.25,
+      0.68,
+      0.16
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // -------------------------------------------------------------------------
+    // Brutalist Workshop Room Geometry
+    // -------------------------------------------------------------------------
+    const concrete = createConcreteTextures();
+
+    const wallMat = new THREE.MeshStandardMaterial({
+      map: concrete.map,
+      bumpMap: concrete.bumpMap,
+      bumpScale: 0.045,
+      roughness: 0.86,
+      metalness: 0.08,
+    });
+
+    const floorTexMap = concrete.map.clone();
+    floorTexMap.needsUpdate = true;
+    floorTexMap.repeat.set(4, 3);
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: floorTexMap,
+      bumpMap: concrete.bumpMap,
+      bumpScale: 0.02,
+      roughness: 0.28,
+      metalness: 0.22,
+      color: 0x16181e,
+    });
+
+    const wallZ = -0.95;
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), wallMat);
+    backWall.position.set(0, 2.2, wallZ);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 28), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, -3.15, 6.5);
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Side concrete pilasters for architectural depth
+    const pilasterMat = new THREE.MeshStandardMaterial({
+      color: 0x111317,
+      roughness: 0.9,
+      metalness: 0.1,
+    });
+    const leftPilaster = new THREE.Mesh(new THREE.BoxGeometry(1.1, 18, 1.4), pilasterMat);
+    leftPilaster.position.set(-8.6, 2.2, wallZ + 0.45);
+    const rightPilaster = leftPilaster.clone();
+    rightPilaster.position.x = 8.6;
+    scene.add(leftPilaster, rightPilaster);
+
+    // Baseboard steel kickplate
+    const kickplate = new THREE.Mesh(
+      new THREE.BoxGeometry(36, 0.34, 0.18),
+      new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: 0.6, metalness: 0.65 })
+    );
+    kickplate.position.set(0, -2.98, wallZ + 0.09);
+    scene.add(kickplate);
+
+    // Wall conduit pipes descending vertically into a junction / transformer box
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0x1e2128,
+      roughness: 0.42,
+      metalness: 0.82,
+    });
+    const darkRubberMat = new THREE.MeshStandardMaterial({
+      color: 0x0b0c0e,
+      roughness: 0.88,
+      metalness: 0.08,
+    });
+    const ceramicMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd0d8,
+      roughness: 0.22,
+      metalness: 0.05,
+    });
+
+    // Mounted Steel Transformer Box (bottom right behind the wall rails)
+    const transformerGroup = new THREE.Group();
+    const txBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.68, 0.34), steelMat);
+    const txLid = new THREE.Mesh(
+      new THREE.BoxGeometry(1.18, 0.71, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.48, metalness: 0.8 })
+    );
+    txLid.position.z = 0.17;
+    const txBadge = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.13, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0xd9a12b, roughness: 0.4, metalness: 0.2 })
+    );
+    txBadge.position.set(0, 0.15, 0.2);
+    const txLedMat = new THREE.MeshStandardMaterial({
+      color: 0xff3b1f,
+      emissive: 0xff3b1f,
+      emissiveIntensity: 2.2,
+      roughness: 0.2,
+    });
+    const txLed = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), txLedMat);
+    txLed.position.set(0.4, -0.18, 0.21);
+
+    // High-voltage ceramic bushings on top of transformer
+    for (const bx of [-0.34, 0.34]) {
+      const bushing = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.18, 12), ceramicMat);
+      bushing.position.set(bx, 0.41, 0.05);
+      transformerGroup.add(bushing);
+    }
+
+    // Power conduit running down to floor
+    const conduit = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 1.5, 10), steelMat);
+    conduit.position.set(0.32, -1.08, 0);
+    transformerGroup.add(txBody, txLid, txBadge, txLed, conduit);
+    transformerGroup.position.set(4.15, -1.95, wallZ + 0.2);
+    scene.add(transformerGroup);
+
+    // Ambient workshop lighting
+    scene.add(new THREE.AmbientLight(0x1e222b, 0.52));
+
+    const overheadSpot = new THREE.SpotLight(0xdce6f5, 22, 24, Math.PI * 0.34, 0.65, 1.4);
+    overheadSpot.position.set(-2.5, 7.2, 4.5);
+    overheadSpot.target.position.set(0, -0.5, wallZ);
+    overheadSpot.castShadow = true;
+    overheadSpot.shadow.mapSize.set(1024, 1024);
+    scene.add(overheadSpot, overheadSpot.target);
+
+    const rimLight = new THREE.DirectionalLight(0x3a4a62, 0.55);
+    rimLight.position.set(6, 3, 2);
+    scene.add(rimLight);
+
+    // Dynamic Neon Bounce Lights
+    const neonLightCenter = new THREE.PointLight(GASES.neon.lightColor, 18, 16, 1.45);
+    neonLightCenter.position.set(0, 0.1, 0.65);
+    const neonLightLeft = new THREE.PointLight(GASES.neon.lightColor, 9, 12, 1.6);
+    neonLightLeft.position.set(-2.8, 0.0, 0.55);
+    const neonLightRight = new THREE.PointLight(GASES.neon.lightColor, 9, 12, 1.6);
+    neonLightRight.position.set(2.8, 0.0, 0.55);
+    scene.add(neonLightCenter, neonLightLeft, neonLightRight);
+
+    // -------------------------------------------------------------------------
+    // Dynamic Sign Assembly Group (Extruded Tubes + Boots + Rails + Cables)
+    // -------------------------------------------------------------------------
+    const signGroup = new THREE.Group();
+    scene.add(signGroup);
+
+    // Shared materials updated dynamically by gas chemistry & flicker
+    const plasmaMat = new THREE.MeshStandardMaterial({
+      color: GASES.neon.coreColor,
+      emissive: GASES.neon.emissive,
+      emissiveIntensity: 3.1,
+      roughness: 0.12,
+      metalness: 0.0,
+    });
+
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: GASES.neon.glassColor,
+      emissive: GASES.neon.emissive,
+      emissiveIntensity: 0.55,
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.08,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      depthWrite: false,
+    });
+
+    const cableMat = new THREE.MeshStandardMaterial({
+      color: 0x101216,
+      roughness: 0.72,
+      metalness: 0.12,
+    });
+
+    const blockoutMat = new THREE.MeshStandardMaterial({
+      color: 0x101114,
+      roughness: 0.65,
+      metalness: 0.18,
+    });
+
+    function clearSignGroup() {
+      const toDispose = [];
+      signGroup.traverse((obj) => {
+        if (obj.isMesh && obj.geometry) toDispose.push(obj.geometry);
+      });
+      while (signGroup.children.length > 0) {
+        signGroup.remove(signGroup.children[0]);
+      }
+      for (const g of toDispose) g.dispose();
+    }
+
+    function addElectrodeBoot(pos, radius) {
+      const bootGroup = new THREE.Group();
+      bootGroup.position.copy(pos);
+
+      // Return-bend glass stub going back toward wall
+      const stubLen = 0.24;
+      const stub = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius * 0.92, radius * 0.92, stubLen, 12),
+        blockoutMat
+      );
+      stub.rotation.x = Math.PI / 2;
+      stub.position.z = -stubLen * 0.45;
+
+      // Dark rubber electrode boot cap
+      const boot = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius * 1.38, radius * 1.62, 0.24, 14),
+        darkRubberMat
+      );
+      boot.rotation.x = Math.PI / 2;
+      boot.position.z = -0.22;
+
+      // Moulded collar ring at tip of rubber boot
+      const collar = new THREE.Mesh(
+        new THREE.TorusGeometry(radius * 1.48, radius * 0.26, 8, 16),
+        darkRubberMat
+      );
+      collar.position.z = -0.14;
+
+      // Small brass terminal screw peeking behind boot
+      const terminal = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius * 0.48, radius * 0.48, 0.08, 10),
+        new THREE.MeshStandardMaterial({ color: 0x8f7a4e, roughness: 0.35, metalness: 0.85 })
+      );
+      terminal.rotation.x = Math.PI / 2;
+      terminal.position.z = -0.35;
+
+      bootGroup.add(stub, boot, collar, terminal);
+      signGroup.add(bootGroup);
+
+      return new THREE.Vector3(pos.x, pos.y, pos.z - 0.34);
+    }
+
+    function addStandoff(x, y, zFront) {
+      const depth = zFront - wallZ;
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.022, 0.028, depth - 0.04, 8),
+        steelMat
+      );
+      post.rotation.x = Math.PI / 2;
+      post.position.set(x, y, wallZ + depth * 0.5);
+
+      const baseFlange = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.068, 0.075, 0.035, 10),
+        steelMat
+      );
+      baseFlange.rotation.x = Math.PI / 2;
+      baseFlange.position.set(x, y, wallZ + 0.018);
+
+      const glassClip = new THREE.Mesh(
+        new THREE.TorusGeometry(0.055, 0.012, 8, 12),
+        ceramicMat
+      );
+      glassClip.position.set(x, y, zFront - 0.01);
+
+      signGroup.add(post, baseFlange, glassClip);
+    }
+
+    function buildNeonSign(rawText, tubeMm) {
+      clearSignGroup();
+
+      const clean = (rawText || 'OPEN').toUpperCase().replace(/[^A-Z0-9!?&+\-.:/ ]/g, '').trim() || 'OPEN';
+      const lines = clean.split('/').map((l) => l.trim()).filter(Boolean).slice(0, 2);
+      if (lines.length === 0) lines.push('OPEN');
+
+      const maxChars = Math.max(...lines.map((l) => l.length), 1);
+      const baseScale = maxChars <= 4 ? 1.18 : maxChars <= 6 ? 0.94 : maxChars <= 8 ? 0.76 : 0.62;
+      const scale = lines.length === 2 ? baseScale * 0.86 : baseScale;
+
+      const charW = 1.0 * scale;
+      const charH = 1.48 * scale;
+      const gap = 0.28 * scale;
+      const lineGap = 0.68 * scale;
+
+      const coreRadius = (tubeMm / 12) * 0.036 * Math.pow(scale, 0.35);
+      const glassRadius = coreRadius * 1.92;
+
+      const totalH = lines.length * charH + (lines.length - 1) * lineGap;
+      let maxLineWidth = 0;
+
+      const electrodeTerminals = [];
+
+      lines.forEach((line, li) => {
+        const lineW = line.length * charW + Math.max(0, line.length - 1) * gap;
+        maxLineWidth = Math.max(maxLineWidth, lineW);
+        const startX = -lineW * 0.5;
+        const baseY = totalH * 0.5 - li * (charH + lineGap) - charH;
+
+        for (let ci = 0; ci < line.length; ci++) {
+          const ch = line[ci];
+          const gx = startX + ci * (charW + gap);
+          const strokes = GLYPHS[ch];
+          if (!strokes) continue;
+
+          strokes.forEach((pts, si) => {
+            // Subtle glassblowing Z stagger for crossing strokes
+            const zOffset = si * 0.085;
+            const curvePts = pts.map(([px, py]) =>
+              new THREE.Vector3(gx + px * scale, baseY + py * scale, zOffset)
+            );
+
+            // Duplicate very short 2-point segments so CatmullRom curves smoothly without snapping
+            let sampledPts = curvePts;
+            if (curvePts.length === 2) {
+              const mid = curvePts[0].clone().lerp(curvePts[1], 0.5);
+              sampledPts = [curvePts[0], mid, curvePts[1]];
+            }
+
+            const curve = new THREE.CatmullRomCurve3(sampledPts, false, 'centripetal', 0.45);
+            const tubularSegs = Math.max(20, sampledPts.length * 16);
+
+            const coreGeo = new THREE.TubeGeometry(curve, tubularSegs, coreRadius, 12, false);
+            const coreMesh = new THREE.Mesh(coreGeo, plasmaMat);
+            signGroup.add(coreMesh);
+
+            const glassGeo = new THREE.TubeGeometry(curve, tubularSegs, glassRadius, 14, false);
+            const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+            signGroup.add(glassMesh);
+
+            // Add spherical glass bend caps at start/end before plunging into boots
+            const capGeo = new THREE.SphereGeometry(coreRadius, 10, 10);
+            const capStart = new THREE.Mesh(capGeo, plasmaMat);
+            capStart.position.copy(sampledPts[0]);
+            const capEnd = new THREE.Mesh(capGeo, plasmaMat);
+            capEnd.position.copy(sampledPts[sampledPts.length - 1]);
+            signGroup.add(capStart, capEnd);
+
+            // Dark rubber electrode boots at both ends of every continuous bent tube
+            const termA = addElectrodeBoot(sampledPts[0], glassRadius * 0.92);
+            const termB = addElectrodeBoot(sampledPts[sampledPts.length - 1], glassRadius * 0.92);
+            electrodeTerminals.push(termA, termB);
+
+            // Add glass standoff clip near midpoint of the first stroke of each letter
+            if (si === 0) {
+              const midPt = curve.getPoint(0.5);
+              addStandoff(midPt.x, midPt.y, midPt.z);
+            }
+          });
+        }
+      });
+
+      // Horizontal steel raceway rails behind the sign
+      const railSpan = Math.max(3.4, maxLineWidth + 1.35);
+      const railYPositions = lines.length === 2
+        ? [totalH * 0.28, -totalH * 0.28]
+        : [charH * 0.22, -charH * 0.22];
+
+      for (const ry of railYPositions) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(railSpan, 0.14, 0.12), steelMat);
+        rail.position.set(0, ry, wallZ + 0.36);
+        rail.castShadow = true;
+        signGroup.add(rail);
+
+        // Rail mounting brackets bolted to concrete
+        for (const bx of [-railSpan * 0.42, 0, railSpan * 0.42]) {
+          const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.38), steelMat);
+          bracket.position.set(bx, ry, wallZ + 0.19);
+          signGroup.add(bracket);
+        }
+      }
+
+      // Connect electrode terminals in series with sagging high-voltage GTO jumper wires
+      for (let i = 0; i < electrodeTerminals.length - 1; i += 2) {
+        const a = electrodeTerminals[i + 1];
+        const b = electrodeTerminals[i + 2];
+        if (a && b) {
+          const mid = a.clone().lerp(b, 0.5);
+          mid.y -= 0.18 + Math.min(0.22, a.distanceTo(b) * 0.08);
+          mid.z = Math.min(a.z, b.z) - 0.1;
+          const wireCurve = new THREE.CatmullRomCurve3([a, mid, b]);
+          const wireMesh = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 12, 0.014, 6, false), cableMat);
+          signGroup.add(wireMesh);
+        }
+      }
+
+      // Feeder cable from last electrode down to mounted transformer bushing
+      if (electrodeTerminals.length > 0) {
+        const last = electrodeTerminals[electrodeTerminals.length - 1];
+        const txTarget = new THREE.Vector3(4.15 - 0.34, -1.95 + 0.45, wallZ + 0.25);
+        const drop1 = new THREE.Vector3(last.x + 0.5, last.y - 0.45, wallZ + 0.28);
+        const drop2 = new THREE.Vector3(txTarget.x - 0.4, txTarget.y + 0.65, wallZ + 0.26);
+        const feedCurve = new THREE.CatmullRomCurve3([last, drop1, drop2, txTarget]);
+        signGroup.add(new THREE.Mesh(new THREE.TubeGeometry(feedCurve, 28, 0.022, 8, false), cableMat));
+
+        const first = electrodeTerminals[0];
+        const txTarget2 = new THREE.Vector3(4.15 + 0.34, -1.95 + 0.45, wallZ + 0.25);
+        const midReturn = new THREE.Vector3(0, -totalH * 0.5 - 0.55, wallZ + 0.22);
+        const returnCurve = new THREE.CatmullRomCurve3([
+          first,
+          new THREE.Vector3(first.x, midReturn.y, wallZ + 0.25),
+          new THREE.Vector3(txTarget2.x, midReturn.y - 0.2, wallZ + 0.24),
+          txTarget2,
+        ]);
+        signGroup.add(new THREE.Mesh(new THREE.TubeGeometry(returnCurve, 30, 0.02, 8, false), cableMat));
+      }
+
+      // Slightly lift sign group so center sits well above bottom dock bench
+      signGroup.position.y = 0.55;
+      neonLightCenter.position.y = 0.55;
+      neonLightLeft.position.set(-Math.max(1.8, maxLineWidth * 0.38), 0.5, 0.6);
+      neonLightRight.position.set(Math.max(1.8, maxLineWidth * 0.38), 0.5, 0.6);
+    }
+
+    // -------------------------------------------------------------------------
+    // App State & Controls
+    // -------------------------------------------------------------------------
+    const state = {
+      text: 'OPEN',
+      gas: 'neon',
+      powered: true,
+      audioOn: false,
+      bloom: 1.25,
+      tubeMm: 12,
+      flickerPct: 15,
+      warmupTimer: 0.9,
+      sparkPulse: 0,
+    };
+
+    const audio = new NeonAudioEngine();
+
+    // Camera transition state
+    const CAM_PRESETS = {
+      front: { pos: new THREE.Vector3(0, 0.42, 8.6), target: new THREE.Vector3(0, 0.2, 0) },
+      angle: { pos: new THREE.Vector3(-4.2, 0.85, 6.9), target: new THREE.Vector3(0.35, 0.28, -0.1) },
+      boot: { pos: new THREE.Vector3(1.55, 0.72, 2.75), target: new THREE.Vector3(0.65, 0.55, -0.12) },
+      low: { pos: new THREE.Vector3(2.2, -2.35, 6.2), target: new THREE.Vector3(0, 0.2, -0.25) },
+    };
+    let camTransition = null;
+
+    function goToCamera(presetKey) {
+      const p = CAM_PRESETS[presetKey];
+      if (!p) return;
+      camTransition = {
+        startPos: camera.position.clone(),
+        endPos: p.pos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: p.target.clone(),
+        t: 0,
+      };
+      document.querySelectorAll('.cam-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cam === presetKey);
+      });
+    }
+
+    function applyGas(gasKey) {
+      state.gas = gasKey;
+      const g = GASES[gasKey];
+      document.body.dataset.gas = gasKey;
+
+      plasmaMat.color.setHex(g.coreColor);
+      plasmaMat.emissive.setHex(g.emissive);
+      glassMat.color.setHex(g.glassColor);
+      glassMat.emissive.setHex(g.emissive);
+
+      neonLightCenter.color.setHex(g.lightColor);
+      neonLightLeft.color.setHex(g.lightColor);
+      neonLightRight.color.setHex(g.lightColor);
+
+      bloomPass.radius = g.bloomRadius;
+      bloomPass.threshold = g.bloomThreshold;
+
+      document.getElementById('readout-text').textContent = `${g.symbol} • ${g.wavelength} • ${g.voltage}`;
+      document.getElementById('gas-temp').textContent = g.pressure;
+
+      document.querySelectorAll('.gas-btn').forEach((btn) => {
+        const active = btn.dataset.gas === gasKey;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-checked', String(active));
+      });
+
+      audio.setGas(gasKey);
+      if (state.powered) {
+        state.warmupTimer = 0.28;
+        audio.triggerStrike();
+      }
+    }
+
+    // Wire UI Events
+    const inputEl = document.getElementById('sign-text');
+    const charCountEl = document.getElementById('char-count');
+    inputEl.addEventListener('input', () => {
+      state.text = inputEl.value;
+      charCountEl.textContent = `${inputEl.value.length} / 12`;
+      buildNeonSign(state.text, state.tubeMm);
+    });
+
+    document.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const word = btn.dataset.preset;
+        inputEl.value = word;
+        state.text = word;
+        charCountEl.textContent = `${word.length} / 12`;
+        buildNeonSign(state.text, state.tubeMm);
+        if (state.powered) {
+          state.sparkPulse = 0.35;
+          audio.triggerStrike();
+        }
+      });
+    });
+
+    document.querySelectorAll('.gas-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyGas(btn.dataset.gas));
+    });
+
+    const powerBtn = document.getElementById('btn-power');
+    const powerStateEl = document.getElementById('power-state');
+    const statusDot = document.getElementById('status-dot');
+
+    function setPowered(on) {
+      state.powered = on;
+      powerBtn.classList.toggle('on', on);
+      powerBtn.setAttribute('aria-pressed', String(on));
+      powerStateEl.textContent = on ? 'ON' : 'OFF';
+      statusDot.classList.toggle('off', !on);
+      txLedMat.emissiveIntensity = on ? 2.2 : 0.08;
+      if (on) {
+        state.warmupTimer = 0.72;
+        audio.triggerStrike();
+      }
+    }
+
+    powerBtn.addEventListener('click', () => setPowered(!state.powered));
+
+    const audioBtn = document.getElementById('btn-audio');
+    audioBtn.addEventListener('click', () => {
+      state.audioOn = !state.audioOn;
+      audio.setEnabled(state.audioOn);
+      audioBtn.classList.toggle('on', state.audioOn);
+      audioBtn.setAttribute('aria-pressed', String(state.audioOn));
+      audioBtn.textContent = state.audioOn ? 'Buzz On' : 'Buzz Off';
+    });
+
+    const bloomSlider = document.getElementById('slider-bloom');
+    bloomSlider.addEventListener('input', () => {
+      state.bloom = parseFloat(bloomSlider.value);
+      bloomPass.strength = state.bloom;
+      document.getElementById('val-bloom').textContent = state.bloom.toFixed(2);
+    });
+
+    const tubeSlider = document.getElementById('slider-tube');
+    tubeSlider.addEventListener('input', () => {
+      state.tubeMm = parseInt(tubeSlider.value, 10);
+      document.getElementById('val-tube').textContent = `${state.tubeMm}mm`;
+      buildNeonSign(state.text, state.tubeMm);
+    });
+
+    const flickerSlider = document.getElementById('slider-flicker');
+    flickerSlider.addEventListener('input', () => {
+      state.flickerPct = parseInt(flickerSlider.value, 10);
+      document.getElementById('val-flicker').textContent = `${state.flickerPct}%`;
+    });
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => goToCamera(btn.dataset.cam));
+    });
+
+    // Toggle bench drawer
+    const toggleHudBtn = document.getElementById('btn-toggle-hud');
+    const benchPanel = document.getElementById('bench-panel');
+    toggleHudBtn.addEventListener('click', () => {
+      const collapsed = benchPanel.classList.toggle('collapsed');
+      toggleHudBtn.classList.toggle('active', !collapsed);
+      toggleHudBtn.setAttribute('aria-expanded', String(!collapsed));
+    });
+
+    // Specs & FAQ drawer
+    const specsDrawer = document.getElementById('specs-drawer');
+    document.getElementById('btn-specs').addEventListener('click', () => {
+      specsDrawer.classList.add('open');
+    });
+    document.getElementById('btn-close-specs').addEventListener('click', () => {
+      specsDrawer.classList.remove('open');
+    });
+    specsDrawer.addEventListener('click', (e) => {
+      if (e.target === specsDrawer) specsDrawer.classList.remove('open');
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement === inputEl) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!state.powered) setPowered(true);
+        state.sparkPulse = 0.45;
+        audio.triggerStrike();
+      } else if (e.key === 'r' || e.key === 'R') {
+        goToCamera('front');
+      } else if (e.key === 'Escape') {
+        specsDrawer.classList.remove('open');
+      }
+    });
+
+    // Stop camera preset lerp if user grabs orbit controls
+    controls.addEventListener('start', () => {
+      camTransition = null;
+    });
+
+    // Initial build
+    buildNeonSign(state.text, state.tubeMm);
+    applyGas('neon');
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    });
+
+    // -------------------------------------------------------------------------
+    // Animation Loop (Flicker + Warmup + Bloom + Buzz Sync)
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Smooth camera transition
+      if (camTransition) {
+        camTransition.t = Math.min(1, camTransition.t + dt * 2.4);
+        const ease = 1 - Math.pow(1 - camTransition.t, 3);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+        if (camTransition.t >= 1) camTransition = null;
+      }
+      controls.update();
+
+      // Calculate authentic neon plasma intensity curve
+      let level = state.powered ? 1.0 : 0.0;
+      if (state.powered) {
+        // Subtle 60Hz shimmer
+        level *= 0.96 + Math.sin(elapsed * 38.0) * 0.025 + Math.sin(elapsed * 11.7) * 0.015;
+
+        // Cold-cathode warm-up ignition sequence
+        if (state.warmupTimer > 0) {
+          state.warmupTimer = Math.max(0, state.warmupTimer - dt);
+          const gate = Math.sin(elapsed * 52) * Math.cos(elapsed * 17);
+          level *= gate > -0.15 ? 1.1 : 0.14;
+        }
+
+        // Manual spark pulse
+        if (state.sparkPulse > 0) {
+          state.sparkPulse = Math.max(0, state.sparkPulse - dt);
+          level *= Math.random() > 0.35 ? 1.38 : 0.25;
+        }
+
+        // User-controlled transformer fault flicker
+        const f = state.flickerPct / 100;
+        if (f > 0) {
+          const wave = Math.sin(elapsed * 7.3) * Math.sin(elapsed * 19.1) * Math.cos(elapsed * 31.7);
+          if (wave > 0.72 - f * 0.55 && Math.random() < f * 0.45) {
+            level *= Math.max(0.08, 1.0 - f * 0.92);
+          }
+        }
+      }
+
+      const g = GASES[state.gas];
+      plasmaMat.emissiveIntensity = state.powered ? 0.12 + level * 3.15 : 0.0;
+      glassMat.emissiveIntensity = state.powered ? 0.02 + level * 0.6 : 0.0;
+      glassMat.opacity = state.powered ? 0.32 : 0.48;
+
+      const lightMult = level;
+      neonLightCenter.intensity = g.lightIntensity * lightMult;
+      neonLightLeft.intensity = g.lightIntensity * 0.48 * lightMult;
+      neonLightRight.intensity = g.lightIntensity * 0.48 * lightMult;
+
+      bloomPass.strength = state.powered ? state.bloom * (0.45 + 0.55 * level) : 0.08;
+      audio.update(level, state.powered);
+
+      composer.render();
+    }
+
+    animate();
+  </script>
+</body>
+</html>
